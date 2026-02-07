@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@theme {
+  --color-slack-bg: #1a1d21;
+  --color-slack-sidebar: #19171d;
+  --color-slack-hover: #27242c;
+  --color-slack-active: #1164a3;
+  --color-slack-text: #d1d2d3;
+  --color-slack-text-dim: #9a9b9d;
+  --color-slack-border: #363338;
+  --color-slack-composer: #22252a;
+  --color-slack-white: #e8e8e8;
+  --color-slack-topbar: #350d36;
+  --color-slack-sidebar-dark: #3f0e40;
+  --color-slack-sidebar-hl: #4a154b;
+  --color-slack-presence: #2bac76;
+}
+
+body {
+  margin: 0;
+  font-family: 'Lato', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  background: var(--color-slack-bg);
+  color: var(--color-slack-text);
+}
+
+#root {
+  height: 100vh;
+  width: 100vw;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in {
+  animation: fade-in 0.15s ease-out;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+.animate-spin {
+  animation: spin 0.7s linear infinite;
+}
