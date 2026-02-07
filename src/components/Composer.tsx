@@ -13,7 +13,6 @@ interface ComposerProps {
 
 const MIN_CHARS = 12;
 const DEBOUNCE_MS = 800;
-const UNDO_SECONDS = 5;
 
 export default function Composer({
   enabled,
@@ -27,14 +26,11 @@ export default function Composer({
   const [error, setError] = useState<string | null>(null);
   const [dismissed, setDismissed] = useState(false);
   const [showEmoji, setShowEmoji] = useState(false);
-  const [previousDraft, setPreviousDraft] = useState<string | null>(null);
-  const [undoCountdown, setUndoCountdown] = useState(0);
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const abortCtrl = useRef<AbortController | null>(null);
   const offeredFor = useRef<string | null>(null);
-  const undoTimer = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const draftRef = useRef(draft);
   draftRef.current = draft;
@@ -110,13 +106,6 @@ export default function Composer({
     }
   }, [enabled]);
 
-  // Cleanup undo timer on unmount
-  useEffect(() => {
-    return () => {
-      if (undoTimer.current) clearInterval(undoTimer.current);
-    };
-  }, []);
-
   // ── Handlers ───────────────────────────────────────────────
   const handleCheckTone = useCallback(() => {
     if (debounceTimer.current) clearTimeout(debounceTimer.current);
@@ -130,51 +119,15 @@ export default function Composer({
     callGroq(draftRef.current);
   }, [callGroq]);
 
-  const clearUndoTimer = useCallback(() => {
-    if (undoTimer.current) {
-      clearInterval(undoTimer.current);
-      undoTimer.current = null;
-    }
-    setUndoCountdown(0);
-    setPreviousDraft(null);
-  }, []);
-
   const handleAccept = useCallback((rewrite: string) => {
     const origLen = draftRef.current.length;
-    const origDraft = draftRef.current;
-
-    // Clear any existing undo timer
-    clearUndoTimer();
-
-    // Save the previous draft for undo
-    setPreviousDraft(origDraft);
     setDraft(rewrite);
     setResult(null);
     setDismissed(false);
     offeredFor.current = null;
     onSuggestionAccepted(origLen, rewrite.length);
     textareaRef.current?.focus();
-
-    // Start the undo countdown
-    setUndoCountdown(UNDO_SECONDS);
-    undoTimer.current = setInterval(() => {
-      setUndoCountdown((prev) => {
-        if (prev <= 1) {
-          clearUndoTimer();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-  }, [onSuggestionAccepted, clearUndoTimer]);
-
-  const handleUndo = useCallback(() => {
-    if (previousDraft !== null) {
-      setDraft(previousDraft);
-      clearUndoTimer();
-      textareaRef.current?.focus();
-    }
-  }, [previousDraft, clearUndoTimer]);
+  }, [onSuggestionAccepted]);
 
   const handleDismiss = useCallback(() => {
     setResult(null);
@@ -192,13 +145,12 @@ export default function Composer({
     onSend(text);
     abortCtrl.current?.abort();
     if (debounceTimer.current) clearTimeout(debounceTimer.current);
-    clearUndoTimer();
     setDraft('');
     setResult(null);
     setLoading(false);
     setDismissed(false);
     offeredFor.current = null;
-  }, [onSend, clearUndoTimer]);
+  }, [onSend]);
 
   const handleKeyDown = useCallback((e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -218,7 +170,6 @@ export default function Composer({
     const replacement = before + (selected || 'text') + after;
     const newDraft = text.slice(0, start) + replacement + text.slice(end);
     setDraft(newDraft);
-    // Restore focus and place cursor after the wrapped text
     requestAnimationFrame(() => {
       ta.focus();
       const cursorPos = start + replacement.length;
@@ -252,7 +203,6 @@ export default function Composer({
       {showPopover && (
         <SuggestionPopover
           rewrites={result?.rewrites ?? []}
-          risk={result?.risk ?? 'medium'}
           loading={loading}
           error={error}
           onAccept={handleAccept}
@@ -349,22 +299,6 @@ export default function Composer({
               >
                 {loading ? 'Checking...' : 'Check tone'}
               </button>
-            )}
-
-            {/* Undo button with countdown */}
-            {undoCountdown > 0 && (
-              <>
-                <div className="w-px h-4 bg-slack-border mx-1" />
-                <button
-                  onClick={handleUndo}
-                  className="px-2 py-1 rounded text-xs font-medium text-amber-400 hover:bg-amber-500/10 transition-colors flex items-center gap-1"
-                >
-                  <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
-                  </svg>
-                  Undo ({undoCountdown}s)
-                </button>
-              </>
             )}
           </div>
 

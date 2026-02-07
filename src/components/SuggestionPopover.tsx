@@ -1,8 +1,5 @@
-import type { RiskLevel } from '../engine/types';
-
 interface SuggestionPopoverProps {
   rewrites: string[];
-  risk: RiskLevel;
   loading: boolean;
   error: string | null;
   onAccept: (rewrite: string) => void;
@@ -10,30 +7,15 @@ interface SuggestionPopoverProps {
   onRefresh: () => void;
 }
 
-const RISK_CONFIG: Record<RiskLevel, { label: string; color: string; bg: string }> = {
-  low: { label: 'Low risk', color: 'text-emerald-700', bg: 'bg-emerald-50' },
-  medium: { label: 'Medium risk', color: 'text-amber-700', bg: 'bg-amber-50' },
-  high: { label: 'High risk', color: 'text-red-700', bg: 'bg-red-50' },
-};
-
-export default function SuggestionPopover({ rewrites, risk, loading, error, onAccept, onDismiss, onRefresh }: SuggestionPopoverProps) {
-  const riskStyle = RISK_CONFIG[risk];
-
+export default function SuggestionPopover({ rewrites, loading, error, onAccept, onDismiss, onRefresh }: SuggestionPopoverProps) {
   return (
     <div className="absolute bottom-full left-4 mb-2 z-50 animate-fade-in">
       <div className="bg-white rounded-lg shadow-xl border border-gray-200 p-3 max-w-md min-w-[280px]">
         {/* Header */}
         <div className="flex items-center justify-between mb-2">
-          <div className="flex items-center gap-2">
-            <span className="inline-block text-[10px] font-semibold uppercase tracking-wide text-violet-700 bg-violet-100 px-2 py-0.5 rounded-full">
-              AI Suggestion
-            </span>
-            {!loading && !error && rewrites.length > 0 && (
-              <span className={`inline-block text-[10px] font-medium px-2 py-0.5 rounded-full ${riskStyle.color} ${riskStyle.bg}`}>
-                {riskStyle.label}
-              </span>
-            )}
-          </div>
+          <span className="inline-block text-[10px] font-semibold uppercase tracking-wide text-violet-700 bg-violet-100 px-2 py-0.5 rounded-full">
+            AI Suggestion
+          </span>
           <button
             onClick={onDismiss}
             className="text-gray-400 hover:text-gray-600 text-lg leading-none ml-2 w-5 h-5 flex items-center justify-center rounded hover:bg-gray-100"
