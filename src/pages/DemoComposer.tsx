@@ -2,7 +2,6 @@ import { useState, useCallback, useMemo } from 'react';
 import Sidebar from '../components/Sidebar';
 import ChatArea from '../components/ChatArea';
 import Composer from '../components/Composer';
-import MetricsPanel from '../components/MetricsPanel';
 import { messages as seedMessages, type Message } from '../data/messages';
 import type { Metrics } from '../engine/types';
 
@@ -27,7 +26,6 @@ function currentTime(): string {
 
 export default function DemoComposer({
   enabled,
-  privacyMode,
   metrics,
   onSuggestionOffered,
   onSuggestionAccepted,
@@ -54,7 +52,6 @@ export default function DemoComposer({
     [onSuggestionAccepted]
   );
 
-  // Merge seed messages + user messages for the active channel
   const channelMessages = useMemo(() => {
     const seed = seedMessages.filter((m) => m.channelId === activeChannel);
     const user = userMessages.filter((m) => m.channelId === activeChannel);
@@ -66,24 +63,9 @@ export default function DemoComposer({
       <Sidebar activeChannel={activeChannel} onSelectChannel={setActiveChannel} />
 
       <div className="flex flex-col flex-1 min-w-0">
-        {/* Privacy banner */}
-        {privacyMode && (
-          <div className="bg-emerald-900/50 border-b border-emerald-700 px-4 py-1.5 text-xs text-emerald-300 flex items-center gap-2">
-            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m0 0a2 2 0 100-4 2 2 0 000 4zm6-6V7a6 6 0 10-12 0v4" />
-              <path strokeLinecap="round" strokeLinejoin="round" d="M5 11h14a1 1 0 011 1v8a1 1 0 01-1 1H5a1 1 0 01-1-1v-8a1 1 0 011-1z" />
-            </svg>
-            Draft-only. Nothing stored.
-          </div>
-        )}
-
-        {/* Helper status */}
         {!enabled && (
-          <div className="bg-slate-800/50 border-b border-slate-700 px-4 py-1.5 text-xs text-slate-400 flex items-center gap-2">
-            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728L5.636 5.636" />
-            </svg>
-            Professional Helper is off. Suggestions are paused.
+          <div className="bg-gray-700 px-4 py-2 text-sm text-gray-300">
+            Tone helper is disabled
           </div>
         )}
 
@@ -97,7 +79,20 @@ export default function DemoComposer({
         />
       </div>
 
-      <MetricsPanel metrics={metrics} />
+      {/* Simple metrics sidebar */}
+      <aside className="w-48 bg-gray-900 border-l border-gray-700 p-4">
+        <h3 className="text-xs font-semibold text-gray-400 uppercase mb-3">Stats</h3>
+        <div className="space-y-2 text-sm">
+          <div className="flex justify-between text-gray-300">
+            <span>Offered</span>
+            <span className="text-white font-medium">{metrics.offered}</span>
+          </div>
+          <div className="flex justify-between text-gray-300">
+            <span>Accepted</span>
+            <span className="text-white font-medium">{metrics.accepted}</span>
+          </div>
+        </div>
+      </aside>
     </div>
   );
 }

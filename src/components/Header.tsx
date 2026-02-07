@@ -7,83 +7,45 @@ interface HeaderProps {
   onTogglePrivacy: () => void;
 }
 
-export default function Header({ enabled, privacyMode, onToggleEnabled, onTogglePrivacy }: HeaderProps) {
+export default function Header({ enabled, onToggleEnabled }: HeaderProps) {
   const location = useLocation();
 
   return (
-    <header className="h-10 bg-slack-topbar flex items-center justify-between px-4 shadow-sm">
-      {/* Left: logo + nav */}
-      <nav className="flex items-center gap-3">
-        <Link to="/" className="text-sm font-bold text-white/90 hover:text-white tracking-tight">
-          TonePal
-        </Link>
-        <div className="h-3.5 w-px bg-white/20" />
-        <div className="flex items-center gap-0.5">
-          <NavLink to="/" current={location.pathname} label="Composer" />
-          <NavLink to="/rules" current={location.pathname} label="How it works" />
-          <NavLink to="/settings" current={location.pathname} label="Settings" />
-        </div>
-      </nav>
-
-      {/* Center: fake search (Slack-like) */}
-      <div className="hidden md:flex items-center bg-white/10 rounded px-3 py-1 text-xs text-white/50 w-64 justify-center">
-        Search demo-workspace
+    <header className="h-12 bg-gray-900 border-b border-gray-700 flex items-center justify-between px-4">
+      <div className="flex items-center gap-6">
+        <h1 className="text-white font-bold text-lg">TonePal</h1>
+        <nav className="flex items-center gap-4">
+          <Link
+            to="/"
+            className={`text-sm ${location.pathname === '/' ? 'text-white' : 'text-gray-400 hover:text-white'}`}
+          >
+            Demo
+          </Link>
+          <Link
+            to="/rules"
+            className={`text-sm ${location.pathname === '/rules' ? 'text-white' : 'text-gray-400 hover:text-white'}`}
+          >
+            Rules
+          </Link>
+          <Link
+            to="/settings"
+            className={`text-sm ${location.pathname === '/settings' ? 'text-white' : 'text-gray-400 hover:text-white'}`}
+          >
+            Settings
+          </Link>
+        </nav>
       </div>
 
-      {/* Right: toggles */}
-      <div className="flex items-center gap-3">
-        <Toggle
-          label="Helper"
-          checked={enabled}
-          onChange={onToggleEnabled}
-          dotColor={enabled ? 'bg-green-400' : 'bg-slack-text-dim'}
-        />
-        <div className="h-3.5 w-px bg-white/20" />
-        <Toggle
-          label="Privacy"
-          checked={privacyMode}
-          onChange={onTogglePrivacy}
-          dotColor={privacyMode ? 'bg-emerald-400' : 'bg-slack-text-dim'}
-        />
-      </div>
+      <button
+        onClick={onToggleEnabled}
+        className={`px-3 py-1.5 rounded text-sm font-medium transition-colors ${
+          enabled
+            ? 'bg-green-600 text-white hover:bg-green-500'
+            : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+        }`}
+      >
+        Tone Helper: {enabled ? 'ON' : 'OFF'}
+      </button>
     </header>
-  );
-}
-
-function NavLink({ to, current, label }: { to: string; current: string; label: string }) {
-  const active = current === to;
-  return (
-    <Link
-      to={to}
-      className={`px-2 py-0.5 text-xs rounded transition-colors ${
-        active
-          ? 'bg-white/20 text-white'
-          : 'text-white/60 hover:text-white/90 hover:bg-white/10'
-      }`}
-    >
-      {label}
-    </Link>
-  );
-}
-
-function Toggle({
-  label,
-  checked,
-  onChange,
-  dotColor,
-}: {
-  label: string;
-  checked: boolean;
-  onChange: () => void;
-  dotColor: string;
-}) {
-  return (
-    <button
-      onClick={onChange}
-      className="flex items-center gap-1.5 text-xs text-white/60 hover:text-white/90 transition-colors"
-    >
-      <span className={`w-2 h-2 rounded-full ${dotColor} transition-colors`} />
-      <span>{label}: {checked ? 'On' : 'Off'}</span>
-    </button>
   );
 }
